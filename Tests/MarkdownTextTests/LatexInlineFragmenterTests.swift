@@ -41,6 +41,44 @@ final class LatexInlineFragmenterTests: XCTestCase {
   func testDoesNotSplitAtUnarySign() {
     XCTAssertEqual(LatexInlineFragmenter.split(#"+v"#), [#"+v"#])
     XCTAssertEqual(LatexInlineFragmenter.split(#"-v"#), [#"-v"#])
+    XCTAssertEqual(LatexInlineFragmenter.split(#"\pm v"#), [#"\pm v"#])
+    XCTAssertEqual(LatexInlineFragmenter.split(#"\mp v"#), [#"\mp v"#])
+    XCTAssertEqual(LatexInlineFragmenter.split(#"x \pm y"#), [#"x \pm"#, #"y"#])
+  }
+
+  func testKeepsScriptsWithPrecedingOperator() {
+    XCTAssertEqual(LatexInlineFragmenter.split(#"x \rightarrow^{f} y"#), [#"x \rightarrow^{f}"#, #"y"#])
+    XCTAssertEqual(LatexInlineFragmenter.split(#"a \cdot_{k} b"#), [#"a \cdot_{k}"#, #"b"#])
+    XCTAssertEqual(LatexInlineFragmenter.split(#"a=^{f}b"#), [#"a=^{f}"#, #"b"#])
+  }
+
+  func testKeepsUnarySignAfterBinaryOperatorWithOperand() {
+    XCTAssertEqual(LatexInlineFragmenter.split(#"a \cdot -b"#), [#"a \cdot"#, #"-b"#])
+    XCTAssertEqual(LatexInlineFragmenter.split(#"a + -b"#), [#"a +"#, #"-b"#])
+  }
+
+  func testDoesNotSplitInsideLeftRightDelimiters() {
+    let escapedBraces = #"\left\{a+b\right\}"#
+    XCTAssertEqual(LatexInlineFragmenter.split(escapedBraces), [escapedBraces])
+    let bars = #"\left| a + b \right|"#
+    XCTAssertEqual(LatexInlineFragmenter.split(bars), [bars])
+    let named = #"\left\lbrace a + b \right\rbrace"#
+    XCTAssertEqual(LatexInlineFragmenter.split(named), [named])
+  }
+
+  func testDoesNotSplitInsideMathEnvironments() {
+    let matrix = #"\begin{bmatrix} a+b & c\\ d & e \end{bmatrix}"#
+    XCTAssertEqual(LatexInlineFragmenter.split(matrix), [matrix])
+    XCTAssertEqual(LatexInlineFragmenter.split(#"\begin{bmatrix} a+b \end{bmatrix} = C"#), [
+      #"\begin{bmatrix} a+b \end{bmatrix} ="#,
+      #"C"#
+    ])
+  }
+
+  func testKeepsUnbracedSignedScriptsWithBase() {
+    XCTAssertEqual(LatexInlineFragmenter.split(#"x^-_i + y"#), [#"x^-_i +"#, #"y"#])
+    XCTAssertEqual(LatexInlineFragmenter.split(#"x^{+} + y"#), [#"x^{+} +"#, #"y"#])
+    XCTAssertEqual(LatexInlineFragmenter.split(#"x_+ + y"#), [#"x_+ +"#, #"y"#])
   }
 
   func testReturnsOriginalLatexWhenNoBreakpointExists() {

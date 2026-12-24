@@ -107,14 +107,16 @@ final class LatexViewProvider: NSTextAttachmentViewProvider {
     }
     #if canImport(UIKit)
     mathLabel.sizeToFit()
+    mathLabel.layoutIfNeeded()
     let size = mathLabel.bounds.size
     #elseif canImport(AppKit)
     let size = mathLabel.intrinsicContentSize
+    mathLabel.layoutSubtreeIfNeeded()
     #endif
     let height = size.height.rounded(.up) + 1.0
-    let font = attributes[.font] as? MDFont ?? MDFont.systemFont(ofSize: fontSize)
-    let ascent = mathLabel.displayList?.ascent ?? size.height / 2.0
-    let yOffset = font.xHeight - ascent
+    let descent = mathLabel.displayList?.descent ?? size.height / 2.0
+    let labelPadding = (height - size.height) / 2.0
+    let yOffset = -descent - labelPadding
     return CGRect(x: 0, y: yOffset, width: size.width.rounded(.up), height: height)
   }
 }
