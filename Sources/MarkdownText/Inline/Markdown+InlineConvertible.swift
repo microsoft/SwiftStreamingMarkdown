@@ -8,6 +8,8 @@ import Markdown
 import SwiftUI
 import UniformTypeIdentifiers
 
+private let latexAttachmentEncoder = JSONEncoder()
+
 extension Markdown.Text: InlineConvertible {
 
   func convert(attributeContainer: NSAttributeContainer, config: MarkdownRenderConfig) -> NSMutableAttributedString {
@@ -165,17 +167,23 @@ extension Markdown.InlineCode: InlineConvertible {
       let lightHex = textColor.resolvedForAppearance(.aqua).toHexString()
       let darkHex = textColor.resolvedForAppearance(.darkAqua).toHexString()
       #endif
-      let attachmentData = LatexAttachmentData(
-        latex: codeContent,
-        fontSize: font.pointSize,
-        lightTextColor: lightHex,
-        darkTextColor: darkHex
-      )
-      let encoder = JSONEncoder()
-      if let payload = try? encoder.encode(attachmentData) {
-        let attachment = NSTextAttachment(data: payload, ofType: UTType.data.identifier)
-        return NSMutableAttributedString(attachment: attachment)
+      let result = NSMutableAttributedString()
+      for (index, fragment) in LatexInlineFragmenter.split(codeContent).enumerated() {
+        if index > 0 {
+          result.append(NSMutableAttributedString(string: " ").mergingAttributes(attributeContainer))
+        }
+        let attachmentData = LatexAttachmentData(
+          latex: fragment,
+          fontSize: font.pointSize,
+          lightTextColor: lightHex,
+          darkTextColor: darkHex
+        )
+        if let payload = try? latexAttachmentEncoder.encode(attachmentData) {
+          let attachment = NSTextAttachment(data: payload, ofType: UTType.data.identifier)
+          result.append(NSAttributedString(attachment: attachment))
+        }
       }
+      return result
     }
     var container = attributeContainer
     container[.font] = config.inlineStyle.codeTextFont
