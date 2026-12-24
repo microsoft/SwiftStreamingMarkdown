@@ -12,6 +12,7 @@ enum Demonstration: String, CaseIterable, Identifiable, Hashable {
   case multiParagraph = "Multi-paragraph"
   case tables = "Tables"
   case math = "Math"
+  case inlineMathWrapping = "Inline Math Wrapping"
   case images = "Images"
   case robotoTheme = "Roboto Themed"
   case `default` = "Default"
@@ -28,6 +29,8 @@ enum Demonstration: String, CaseIterable, Identifiable, Hashable {
       "Top 10 populous cities and basic info"
     case .math:
       "Top 10 most popular math equations"
+    case .inlineMathWrapping:
+      "Long inline LaTeX formulas that wrap across lines without clipping"
     case .images:
       "Block-level images: asset-catalog, bundled-resource, and remote sources with tap-to-zoom"
     case .robotoTheme:
@@ -43,6 +46,7 @@ enum Demonstration: String, CaseIterable, Identifiable, Hashable {
     case .multiParagraph: "multi-paragraph"
     case .tables: "tables"
     case .math: "math"
+    case .inlineMathWrapping: "math-wrapping"
     case .images: "images"
     case .robotoTheme: "roboto"
     case .default: "roboto"

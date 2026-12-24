@@ -113,7 +113,8 @@ final class LatexViewProvider: NSTextAttachmentViewProvider {
     #endif
     let height = size.height.rounded(.up) + 1.0
     let font = attributes[.font] as? MDFont ?? MDFont.systemFont(ofSize: fontSize)
-    let yOffset = (font.xHeight - height) / 2.0
+    let ascent = mathLabel.displayList?.ascent ?? size.height / 2.0
+    let yOffset = font.xHeight - ascent
     return CGRect(x: 0, y: yOffset, width: size.width.rounded(.up), height: height)
   }
 }
